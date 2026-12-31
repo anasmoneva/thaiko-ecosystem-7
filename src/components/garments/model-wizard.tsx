@@ -122,6 +122,27 @@ const cuttingReadOnly = !canApprove && model.status === "published";
       active = false;
     };
   }, [canEditPrice, initial.id, isNew, listPricingFn]);
+  useEffect(() => {
+    if (isNew) return;
+    let active = true;
+    const version = initial.publishedVersion ?? 0;
+    void Promise.all([
+      loadSmartCutting(initial.id, version),
+      loadDraftingRules(initial.id, version),
+    ]).then(([cutRes, rulesRes]) => {
+      if (!active) return;
+      if (!cutRes.error) {
+        setPatternPieces(cutRes.pieces);
+        setCuttingSettings(cutRes.settings);
+      }
+      if (!rulesRes.error) {
+        setDraftingRules(rulesRes.rules);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [initial.id, initial.publishedVersion, isNew]);
 
 
 
