@@ -324,7 +324,20 @@ const cuttingReadOnly = !canApprove && model.status === "published";
         </p>
       </nav>
 
-      {step === 1 ? <BasicInformationStep model={model} onChange={updateModel} otherCodes={otherCodes} /> : null}
+          {step === 1 ? (
+        <BasicInformationStep
+          model={model}
+          onChange={updateModel}
+          otherCodes={otherCodes}
+          basePrice={basePrice}
+          onBasePriceChange={(value) => {
+            setDirty(true);
+            setBasePrice(value);
+          }}
+          canEditPrice={canEditPrice}
+        />
+      ) : null}
+
       {step === 2 ? <DesignDevelopmentStep model={model} onChange={updateModel} /> : null}
       {step === 3 ? <MeasurementConfigurationStep model={model} onChange={updateModel} /> : null}
       {step === 4 ? <ProductionConfigurationStep model={model} onChange={updateModel} /> : null}
