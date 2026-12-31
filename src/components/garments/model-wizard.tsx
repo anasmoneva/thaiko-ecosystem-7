@@ -7,7 +7,7 @@ import {
   upsertStaffStitchingPricing,
 } from "@/lib/stitching/stitching.functions";
 
-
+ 
 import { toast } from "sonner"; 
 
 import { BasicInformationStep } from "@/components/garments/basic-information-step";
