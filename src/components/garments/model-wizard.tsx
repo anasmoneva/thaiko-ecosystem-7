@@ -72,6 +72,7 @@ export function ModelWizard({
   publisher,
   canPublish,
   canApprove = false,
+  canEditPrice = false,
 }: {
   initial: GarmentModel;
   isNew: boolean;
@@ -79,7 +80,9 @@ export function ModelWizard({
   publisher: string;
   canPublish: boolean;
   canApprove?: boolean;
+  canEditPrice?: boolean;
 }) {
+
   const navigate = useNavigate();
   const models = useGarmentModels();
   const [model, setModel] = useState(initial);
