@@ -128,6 +128,32 @@ export function BasicInformationStep({
   return (
     <div className="space-y-4">
       <SectionCard title={bi("അടിസ്ഥാന വിവരങ്ങൾ", "Basic Information")}>
+                <Field
+          label={bi("അടിസ്ഥാന തയ്യൽ നിരക്ക് (₹)", "Base Stitching Price (₹)")}
+          htmlFor="model-base-price"
+          hint={
+            canEditPrice
+              ? bi(
+                  "അഡ്മിന് മാത്രം തിരുത്താം · ബുക്കിംഗിലും പ്രൈസിംഗിലും ഉപയോഗിക്കും",
+                  "Admin only · Used across bookings & pricing",
+                )
+              : bi("അഡ്മിന് മാത്രമേ മാറ്റാനാകൂ", "Only admins can edit")
+          }
+        >
+          <Input
+            id="model-base-price"
+            type="number"
+            min="0"
+            step="1"
+            inputMode="decimal"
+            className={canEditPrice ? "h-11 text-base" : "h-11 bg-muted text-base"}
+            placeholder={bi("ഉദാ: 450", "e.g. 450")}
+            value={basePrice}
+            readOnly={!canEditPrice}
+            onChange={(event) => onBasePriceChange(event.target.value)}
+          />
+        </Field>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={bi("വസ്ത്ര വിഭാഗം", "Garment Category")} htmlFor="model-category">
             <Select value={model.category} onValueChange={changeCategory}>
