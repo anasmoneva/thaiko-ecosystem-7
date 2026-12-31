@@ -50,12 +50,19 @@ export function BasicInformationStep({
   model,
   onChange,
   otherCodes,
+  basePrice,
+  onBasePriceChange,
+  canEditPrice,
 }: {
   model: GarmentModel;
   onChange: (model: GarmentModel) => void;
   /** Codes of every other model, used to pick the next free code. */
   otherCodes: readonly string[];
+  basePrice: string;
+  onBasePriceChange: (value: string) => void;
+  canEditPrice: boolean;
 }) {
+
     const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>(
     CATEGORIES.map((c) => ({ id: c.id, name_en: c.en, name_ml: c.ml, code_prefix: c.codePrefix })),
   );
