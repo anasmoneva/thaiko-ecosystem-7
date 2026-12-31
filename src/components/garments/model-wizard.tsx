@@ -83,6 +83,11 @@ export function ModelWizard({
   canEditPrice?: boolean;
 }) {
 
+    const listPricingFn = useServerFn(listStaffStitchingPricing);
+  const upsertPricingFn = useServerFn(upsertStaffStitchingPricing);
+  const [basePrice, setBasePrice] = useState("");
+  const [pricingRowId, setPricingRowId] = useState<string | undefined>(undefined);
+
   const navigate = useNavigate();
   const models = useGarmentModels();
   const [model, setModel] = useState(initial);
