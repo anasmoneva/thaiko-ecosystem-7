@@ -105,29 +105,24 @@ const [cuttingSettings, setCuttingSettings] = useState<CuttingSettings>(() =>
 
 const cuttingReadOnly = !canApprove && model.status === "published";
 
-  useEffect(() => {
-    if (isNew) return;
+    useEffect(() => {
+    if (isNew || !canEditPrice) return;
     let active = true;
-   // Around line 100 (inside useEffect)
-const version = initial.publishedVersion ?? 0;
-void Promise.all([
-  loadSmartCutting(initial.id, version),
-  loadDraftingRules(initial.id, version),
-])
-.then(([cutRes, rulesRes]) => {
-      if (!active) return;
-      if (!cutRes.error) {
-        setPatternPieces(cutRes.pieces);
-        setCuttingSettings(cutRes.settings);
-      }
-      if (!rulesRes.error) {
-        setDraftingRules(rulesRes.rules);
+    void listPricingFn().then((res) => {
+      if (!active || !res.ok) return;
+      const match = res.items.find(
+        (item) => item.pricingType === "model" && item.modelId === initial.id && item.isActive,
+      );
+      if (match) {
+        setPricingRowId(match.id);
+        setBasePrice(match.baseStitchingPrice != null ? String(match.baseStitchingPrice) : "");
       }
     });
     return () => {
       active = false;
     };
-  }, [initial.id, initial.publishedVersion, isNew]);
+  }, [canEditPrice, initial.id, isNew, listPricingFn]);
+
 
 
   const updateModel = (next: GarmentModel) => {
