@@ -183,6 +183,46 @@ const cuttingReadOnly = !canApprove && model.status === "published";
       );
       return;
     }
+
+         if (canEditPrice && basePrice.trim() !== "") {
+      const parsedPrice = Number(basePrice);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        setSaving(false);
+        toast.error(
+          bi(
+            "സാധുവായ തയ്യൽ നിരക്ക് നൽകുക",
+            "Enter a valid base stitching price",
+          ),
+        );
+        return;
+      }
+
+      const priceRes = await upsertPricingFn({
+        data: {
+          ...(pricingRowId ? { id: pricingRowId } : {}),
+          pricingType: "model",
+          modelId: next.id,
+          baseStitchingPrice: parsedPrice,
+          additionalCharge: 0,
+          labelEn: `${next.name || next.code} Base Stitching`,
+          labelMl: `${next.name || next.code} അടിസ്ഥാന തയ്യൽ`,
+          isActive: true,
+        },
+      });
+      if (!priceRes.ok) {
+        setSaving(false);
+        toast.error(
+          priceRes.error ??
+            bi(
+              "തയ്യൽ നിരക്ക് സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല",
+              "Could not save model stitching price",
+            ),
+        );
+        return;
+      }
+      if (priceRes.id) setPricingRowId(priceRes.id);
+    }
+
         if (!cuttingReadOnly) {
       const version = next.publishedVersion ?? 0;
       const cutRes = await saveSmartCutting(next.id, version, patternPieces, cuttingSettings);
