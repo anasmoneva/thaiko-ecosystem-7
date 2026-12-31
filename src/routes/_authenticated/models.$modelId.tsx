@@ -1,5 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import { canManageStitching } from "@/lib/roles";
 
 import { ModelPreview } from "@/components/garments/model-preview";
 import { ModelWizard } from "@/components/garments/model-wizard";
