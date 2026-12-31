@@ -81,7 +81,7 @@ function EditModelPage() {
     );
   }
 
-  return (
+   return (
     <ModelWizard
       key={model.id}
       initial={model}
@@ -89,6 +89,8 @@ function EditModelPage() {
       publisher={me.fullName || me.email}
       canPublish={canPublishGarmentModels(me.roles)}
       canApprove={canApproveGarmentModels(me.roles)}
+      canEditPrice={canManageStitching(me.roles)}
     />
   );
+
 }
