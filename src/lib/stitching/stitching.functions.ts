@@ -1549,3 +1549,135 @@ export const updateTailorJobStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** List unassigned pending bookings available to accept in the expert's panchayath (no customer PII) */
+export const listAvailableExpertBookings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(
+    async ({
+      context,
+    }): Promise<{
+      ok: boolean;
+      bookings: AvailableExpertBookingView[];
+      error?: string;
+    }> => {
+      const roles = await getCallerRoles(context.supabase, context.userId);
+      const isAdmin = canManageStitching(roles);
+      const isExpert = roles.includes("measurement_expert");
+      if (!isAdmin && !isExpert) {
+        return { ok: false, bookings: [], error: "അനുമതിയില്ല (Forbidden)" };
+      }
+
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+      let expertPanchayathId: string | null = null;
+      if (!isAdmin) {
+        const { data: profile } = await supabaseAdmin
+          .from("profiles")
+          .select("panchayath_id")
+          .eq("id", context.userId)
+          .maybeSingle();
+
+        expertPanchayathId = profile?.panchayath_id ?? null;
+        if (!expertPanchayathId) {
+          return { ok: true, bookings: [] };
+        }
+      }
+
+      let query = supabaseAdmin
+        .from("stitching_bookings")
+        .select("id, booking_number, panchayath_id, collection_method, booking_type, status, created_at")
+        .eq("status", "pending")
+        .is("assigned_measurement_expert_id", null)
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (!isAdmin && expertPanchayathId) {
+        query = query.eq("panchayath_id", expertPanchayathId);
+      }
+
+      const { data: rows, error } = await query;
+      if (error || !rows) {
+        return {
+          ok: false,
+          bookings: [],
+          error: "ലഭ്യമായ അഭ്യർത്ഥനകൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല (Failed to load available requests)",
+        };
+      }
+
+      const panchayathIds = Array.from(
+        new Set(rows.map((r) => r.panchayath_id).filter((id): id is string => Boolean(id))),
+      );
+
+      const panchayathNames = new Map<string, string>();
+      if (panchayathIds.length > 0) {
+        const { data: panchayaths } = await supabaseAdmin
+          .from("panchayaths")
+          .select("id, name")
+          .in("id", panchayathIds);
+
+        for (const p of panchayaths ?? []) {
+          panchayathNames.set(p.id, p.name);
+        }
+      }
+
+      return {
+        ok: true,
+        bookings: rows.map((row) => ({
+          id: row.id,
+          bookingNumber: row.booking_number,
+          panchayathId: row.panchayath_id,
+          panchayathName: row.panchayath_id ? (panchayathNames.get(row.panchayath_id) ?? null) : null,
+          collectionMethod: (row.collection_method as CollectionMethod | null) ?? null,
+          bookingType: row.booking_type,
+          status: row.status as StitchingStatus,
+          createdAt: row.created_at,
+        })),
+      };
+    },
+  );
+
+/** First-to-accept RPC wrapper using context.supabase so auth.uid() matches the expert */
+export const acceptAvailableExpertBooking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => acceptExpertBookingSchema.parse(input))
+  .handler(async ({ context, data }): Promise<{ ok: boolean; error?: string }> => {
+    const roles = await getCallerRoles(context.supabase, context.userId);
+    if (!roles.includes("measurement_expert")) {
+      return {
+        ok: false,
+        error: "മെഷർമെന്റ് എക്സ്പെർട്ടിന് മാത്രമേ സ്വീകരിക്കാനാകൂ (Measurement expert only)",
+      };
+    }
+
+    const { data: result, error } = await context.supabase.rpc(
+      "accept_available_stitching_booking",
+      { p_booking_id: data.bookingId },
+    );
+
+    if (error) {
+      return {
+        ok: false,
+        error: "അഭ്യർത്ഥന സ്വീകരിക്കാൻ കഴിഞ്ഞില്ല (Could not accept request)",
+      };
+    }
+
+    const payload = (result ?? {}) as { ok?: boolean; code?: string };
+    if (!payload.ok) {
+      const messages: Record<string, string> = {
+        ALREADY_ACCEPTED:
+          "ഈ ബുക്കിംഗ് മറ്റൊരു എക്സ്പെർട്ട് ഇതിനകം സ്വീകരിച്ചു (Already accepted by another expert)",
+        WRONG_PANCHAYATH:
+          "ഈ ബുക്കിംഗ് നിങ്ങളുടെ പഞ്ചായത്തിൽ ഉള്ളതല്ല (Booking is not in your panchayath)",
+        NO_PANCHAYATH:
+          "നിങ്ങളുടെ പ്രൊഫൈലിൽ പഞ്ചായത്ത് നൽകിയിട്ടില്ല (No panchayath assigned to your profile)",
+        NOT_FOUND: "ബുക്കിംഗ് കണ്ടെത്താനായില്ല (Booking not found)",
+        FORBIDDEN: "അനുമതിയില്ല (Forbidden)",
+      };
+      return {
+        ok: false,
+        error: messages[payload.code ?? ""] ?? "അഭ്യർത്ഥന സ്വീകരിക്കാൻ കഴിഞ്ഞില്ല (Could not accept request)",
+      };
+    }
+
+    return { ok: true };
+  });
