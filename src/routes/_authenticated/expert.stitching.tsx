@@ -111,19 +111,26 @@ function ExpertStitchingPage() {
   const [selectedTailorId, setSelectedTailorId] = useState("");
   const [savingTailor, setSavingTailor] = useState(false);
 
-  async function loadBookings() {
+    async function loadBookings() {
     setLoading(true);
     try {
-      const res = await listFn();
-      if (!res.ok) {
-        toast.error(res.error ?? "വിവരങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല");
-        return;
+      const [assignedRes, availableRes] = await Promise.all([listFn(), listAvailableFn()]);
+      if (!assignedRes.ok) {
+        toast.error(assignedRes.error ?? "വിവരങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല");
+      } else {
+        setBookings(assignedRes.bookings);
       }
-      setBookings(res.bookings);
+
+      if (availableRes.ok) {
+        setAvailableBookings(availableRes.bookings);
+      } else {
+        toast.error(availableRes.error ?? "ലഭ്യമായ അഭ്യർത്ഥനകൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല");
+      }
     } finally {
       setLoading(false);
     }
   }
+
 
   useEffect(() => {
     if (!allowed) {
