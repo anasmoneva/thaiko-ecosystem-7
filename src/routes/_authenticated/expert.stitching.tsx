@@ -24,13 +24,16 @@ import {
 } from "@/components/ui/select";
 import { canViewExpertDashboard } from "@/lib/roles";
 import {
+  acceptAvailableExpertBooking,
   acceptExpertBooking,
   assignTailor,
   completeExpertMeasurement,
   getExpertBookingOptions,
+  listAvailableExpertBookings,
   listExpertBookings,
   listPanchayathStaff,
 } from "@/lib/stitching/stitching.functions";
+
 import {
   COLLECTION_METHOD_LABELS,
   STITCHING_STATUS_LABELS,
