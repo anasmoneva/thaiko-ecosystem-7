@@ -80,6 +80,11 @@ function methodLabel(method: string | null) {
 function ExpertStitchingPage() {
   const { me } = Route.useRouteContext();
   const allowed = canViewExpertDashboard(me.roles);
+  const isExpert = me.roles.includes("measurement_expert");
+  const listAvailableFn = useServerFn(listAvailableExpertBookings);
+  const acceptAvailableFn = useServerFn(acceptAvailableExpertBooking);
+  const [availableBookings, setAvailableBookings] = useState<AvailableExpertBookingView[]>([]);
+  const [acceptingAvailableId, setAcceptingAvailableId] = useState<string | null>(null);
 
   const listFn = useServerFn(listExpertBookings);
   const acceptFn = useServerFn(acceptExpertBooking);
