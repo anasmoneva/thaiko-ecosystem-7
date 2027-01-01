@@ -293,6 +293,46 @@ function ExpertStitchingPage() {
           പുതുക്കുക (Refresh)
         </Button>
       </div>
+      {!loading && availableBookings.length > 0 ? (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold text-foreground">
+            ലഭ്യമായ പുതിയ അഭ്യർത്ഥനകൾ (Available Requests)
+          </h2>
+          {availableBookings.map((b) => (
+            <Card key={b.id} className="rounded-2xl border-dashed">
+              <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-5">
+                <div className="min-w-[240px] space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-foreground">{b.bookingNumber}</span>
+                    <Badge variant="secondary">{statusLabel(b.status)}</Badge>
+                    {b.panchayathName ? <Badge variant="outline">{b.panchayathName}</Badge> : null}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {methodLabel(b.collectionMethod)} · സ്വീകരിച്ചാൽ കസ്റ്റമർ വിവരങ്ങൾ കാണാം (Accept to view customer details)
+                  </p>
+                </div>
+
+                {isExpert ? (
+                  <Button
+                    size="sm"
+                    disabled={acceptingAvailableId === b.id}
+                    onClick={() => void handleAcceptAvailable(b.id)}
+                  >
+                    <CheckCircle2 className="mr-2 size-4" />
+                    സ്വീകരിക്കുക (Accept)
+                  </Button>
+                ) : (
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/stitching/bookings/$bookingId" params={{ bookingId: b.id }}>
+                      കാണുക / നിയോഗിക്കുക (View / Assign)
+                    </Link>
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : null}
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
