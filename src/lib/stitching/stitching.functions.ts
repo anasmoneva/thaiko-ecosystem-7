@@ -34,7 +34,7 @@ import {
   type ExpertBookingOptions,
   type PanchayathStaffOption,
 type AvailableExpertBookingView,
-  
+  type StitchingStatus,
 } from "@/lib/stitching/types";
 
 
