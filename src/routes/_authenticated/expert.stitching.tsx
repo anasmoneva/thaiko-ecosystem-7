@@ -37,12 +37,14 @@ import {
 import {
   COLLECTION_METHOD_LABELS,
   STITCHING_STATUS_LABELS,
+  type AvailableExpertBookingView,
   type CollectionMethod,
   type ExpertBookingOptions,
   type PanchayathStaffOption,
   type StitchingBookingView,
   type StitchingStatus,
 } from "@/lib/stitching/types";
+
 
 export const Route = createFileRoute("/_authenticated/expert/stitching")({
   head: () => ({
