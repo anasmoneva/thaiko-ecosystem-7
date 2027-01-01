@@ -154,6 +154,21 @@ function ExpertStitchingPage() {
       setBusyId(null);
     }
   }
+  async function handleAcceptAvailable(bookingId: string) {
+    setAcceptingAvailableId(bookingId);
+    try {
+      const res = await acceptAvailableFn({ data: { bookingId } });
+      if (!res.ok) {
+        toast.error(res.error ?? "സ്വീകരിക്കാൻ കഴിഞ്ഞില്ല");
+        await loadBookings();
+        return;
+      }
+      toast.success("അഭ്യർത്ഥന സ്വീകരിച്ചു (Request accepted)");
+      await loadBookings();
+    } finally {
+      setAcceptingAvailableId(null);
+    }
+  }
 
   async function openMeasurementDialog(booking: StitchingBookingView) {
     if (!booking.customerId) {
