@@ -427,3 +427,14 @@ export const updateTailorJobStatusSchema = z.object({
   status: z.enum(TAILOR_NEXT_STATUSES),
   note: z.string().trim().max(300).optional(),
 });
+export interface AvailableExpertBookingView {
+  id: string;
+  bookingNumber: string;
+  panchayathId: string | null;
+  panchayathName: string | null;
+  collectionMethod: CollectionMethod | null;
+  bookingType: string;
+  status: StitchingStatus;
+  createdAt: string;
+}
+
