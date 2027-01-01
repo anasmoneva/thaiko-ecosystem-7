@@ -299,7 +299,8 @@ function ExpertStitchingPage() {
           <Loader2 className="size-4 animate-spin" />
           ലോഡ് ചെയ്യുന്നു... (Loading...)
         </div>
-      ) : bookings.length === 0 ? (
+           ) : bookings.length === 0 && availableBookings.length === 0 ? (
+
         <Card className="rounded-2xl">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             നിലവിൽ അളവെടുപ്പ് ചുമതലകൾ ഒന്നുമില്ല (No measurement tasks assigned yet).
